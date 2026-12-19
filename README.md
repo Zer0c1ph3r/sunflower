@@ -1,6 +1,9 @@
-# SUNFLOWER.EXE
+# Sunflower
 
 > Grow a little sunshine in your terminal.
+
+
+![SUNFLOWER.EXE demo: Matrix-style boot log growing into an ASCII sunflower with a seed spiral and a bee](sunflower-demo.gif)
 
 ## Quick start
 
