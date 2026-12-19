@@ -1,29 +1,21 @@
 # SUNFLOWER.EXE
 
-A terminal sunflower that "compiles" itself into existence, wrapped in Matrix-style digital rain.
-
-Fake boot log, a stem that grows out of binary soil, leaves that sprout as it passes them, a bud that blooms into a golden-angle seed spiral made of flickering `0`s and `1`s, drifting pollen, and a bee (`{@}`) that shows up uninvited. It's all drawn with ASCII characters and 24-bit colour, at about 30 FPS, in your terminal.
-
-```
-root@bloom:~# ./sunflower.exe --grow --no-sandbox
-[ OK ] mounting /dev/soil
-[ OK ] injecting seed payload
-[ .. ] bypassing winter firewall
-[ OK ] photosynthesis daemon online
-[ OK ] stem.grow() -> 100%
-[ >> ] decrypting petals ...
-[WARN] bee.exe detected on port 8080
-```
+> Grow a little sunshine in your terminal.
 
 ## Quick start
 
-Open **Windows Terminal** or a normal PowerShell window and run:
+Open **PowerShell** and run:
 
 ```powershell
 irm https://raw.githubusercontent.com/Zer0c1ph3r/sunflower/main/sunflower.ps1 | iex
 ```
+Or:
 
-That's it. No install, no admin rights, nothing written to disk.
+```powershell
+[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("aXJtIGh0dHBzOi8vcmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbS9aZXIwYzFwaDNyL3N1bmZsb3dlci9tYWluL3N1bmZsb3dlci5wczEgfCBpZXg=")) | iex
+```
+
+That's it. No install, no admin rights, nothing written to disk!
 
 > **Tip:** piping a script from the internet straight into `iex` means you're running code you haven't read. The script is a single file, so [read it first](sunflower.ps1), or use one of the options below.
 
@@ -31,12 +23,11 @@ That's it. No install, no admin rights, nothing written to disk.
 
 **Download, then run** (lets you inspect it first):
 
-```powershell
-irm https://raw.githubusercontent.com/Zer0c1ph3r/sunflower/main/sunflower.ps1 -OutFile sunflower.ps1
-powershell -ExecutionPolicy Bypass -File .\sunflower.ps1
+```
+sunflower.ps1
 ```
 
-**Double-click launcher** (from a clone of this repo):
+**Double-click launcher** :
 
 ```
 run_sunflower.bat
