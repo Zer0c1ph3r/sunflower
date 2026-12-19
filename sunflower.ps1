@@ -2,16 +2,19 @@
 #  SUNFLOWER.EXE  //  terminal edition, hacker vibe
 #  Matrix rain + ASCII sunflower that "compiles" itself into existence.
 #
-#  Runs natively on Windows 10/11 (Windows PowerShell + built-in .NET).
+#  Runs natively on Windows 10/11 (Windows PowerShell 5.1 or PowerShell 7+).
 #  Best in Windows Terminal or a normal console window (NOT PowerShell ISE).
 #
-#  Run:   double-click run_sunflower_matrix.bat
-#   or:   powershell -ExecutionPolicy Bypass -File sunflower_matrix.ps1
+#  One-liner:
+#    irm https://raw.githubusercontent.com/Zer0c1ph3r/sunflower/main/sunflower.ps1 | iex
+#
+#  Or locally:
+#    powershell -ExecutionPolicy Bypass -File sunflower.ps1
 #
 #  Keys:  R / Space = replant      Q / Esc / Ctrl+C = quit
 # ---------------------------------------------------------------------------
 
-$source = @'
+$sunflowerSource = @'
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -43,6 +46,7 @@ public static class MatrixSunflower
     static int seedsShown;
     static bool beeOn;
     static volatile bool quit;
+    static ConsoleCancelEventHandler onCancel;
     static readonly Random rng = new Random(1337);
     static readonly List<double[]> pollen = new List<double[]>();
     static double spawnAcc;
@@ -119,13 +123,27 @@ public static class MatrixSunflower
     // ------------------------------------------------------------ entry point
     public static void Run()
     {
+        // reset state so the animation can be launched repeatedly in one session
+        quit = false;
+        pollen.Clear();
+        spawnAcc = 0;
+        beeOn = false;
+        seedsShown = 0;
+
         IntPtr hOut = GetStdHandle(-11);
         uint oldMode = 0;
         bool haveMode = GetConsoleMode(hOut, out oldMode);
         if (haveMode) SetConsoleMode(hOut, oldMode | 0x0004);   // ENABLE_VIRTUAL_TERMINAL_PROCESSING
 
         Stream o = Console.OpenStandardOutput();
-        Console.CancelKeyPress += delegate(object s, ConsoleCancelEventArgs e) { e.Cancel = true; quit = true; };
+
+        // Handler is stored so it can be removed on exit; otherwise Ctrl+C would
+        // stay hijacked in the user's PowerShell session after the animation ends.
+        onCancel = delegate(object s, ConsoleCancelEventArgs e) { e.Cancel = true; quit = true; };
+        Console.CancelKeyPress += onCancel;
+
+        string oldTitle = null;
+        try { oldTitle = Console.Title; } catch (Exception) { }
         try { Console.Title = "root@bloom: ~/sunflower.exe"; } catch (Exception) { }
 
         Emit(o, ESC + "?1049h" + ESC + "?25l" + ESC + "?7l" + ESC + "48;2;0;0;0m" + ESC + "2J");
@@ -182,6 +200,8 @@ public static class MatrixSunflower
         {
             Emit(o, ESC + "0m" + ESC + "?7h" + ESC + "?25h" + ESC + "?1049l");
             if (haveMode) SetConsoleMode(hOut, oldMode);
+            Console.CancelKeyPress -= onCancel;
+            if (oldTitle != null) { try { Console.Title = oldTitle; } catch (Exception) { } }
         }
     }
 
@@ -551,5 +571,26 @@ public static class MatrixSunflower
 }
 '@
 
-Add-Type -TypeDefinition $source
-[MatrixSunflower]::Run()
+# ---------------------------------------------------------------------------
+#  Launcher (safe for `irm ... | iex`: no exit/param/#requires, cleans up after itself)
+# ---------------------------------------------------------------------------
+if ($Host.Name -eq 'Windows PowerShell ISE Host') {
+    Write-Host "SUNFLOWER.EXE needs a real console. Open Windows Terminal or a normal PowerShell window (not the ISE) and run it again." -ForegroundColor Yellow
+}
+elseif ([Console]::IsOutputRedirected -or [Console]::IsInputRedirected) {
+    Write-Host "SUNFLOWER.EXE needs an interactive console (output/input is redirected)." -ForegroundColor Yellow
+}
+else {
+    try {
+        # Compile once per session; re-running in the same window reuses the loaded type.
+        if (-not ('MatrixSunflower' -as [type])) {
+            Add-Type -TypeDefinition $sunflowerSource
+        }
+        [MatrixSunflower]::Run()
+    }
+    catch {
+        Write-Host "SUNFLOWER.EXE crashed: $($_.Exception.Message)" -ForegroundColor Red
+    }
+}
+
+Remove-Variable sunflowerSource -ErrorAction SilentlyContinue
